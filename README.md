@@ -9,6 +9,8 @@
 
 ## Resumen del proyecto
 
+Este proyecto se desarrolla en el marco del curso de Visualización y Análisis de Datos Medioambientales de la Pontificia Universidad Católica de Chile, bajo la orientación de la profesora [Sara Acevedo](https://github.com/Saryace).
+
 El bajo peso al nacer es un importante indicador de salud maternoinfantil y se asocia con mayor riesgo de morbimortalidad neonatal, alteraciones del crecimiento y consecuencias posteriores para la salud.
 
 Este proyecto desarrolla un flujo reproducible en R para explorar la evolución del peso al nacer y del bajo peso al nacer en Guatemala entre 2009 y 2024. Para permitir que todo el análisis pueda publicarse y ejecutarse sin utilizar información individual confidencial, se generó una base de **100.000 nacimientos ficticios** mediante simulación reproducible.
@@ -21,17 +23,15 @@ El objetivo es disponer de una base suficientemente realista para desarrollar un
 
 ## Preguntas exploratorias
 
-1.  ¿Cómo cambia la frecuencia de bajo peso al nacer entre 2009 y 2024?
-
-2.  ¿Cómo evoluciona la distribución del peso al nacer durante el período de estudio?
-
+1.  ¿Cómo se distribuye el peso al nacer en la población simulada?
+2.  ¿Cómo ha evolucionado la prevalencia de bajo peso al nacer entre 2009 y 2024?
 3.  ¿Existe un patrón estacional del bajo peso al nacer según el mes de nacimiento?
+4.  ¿Cómo varía la prevalencia de bajo peso al nacer entre departamentos y municipios de residencia materna?
+5.  ¿Cómo varía la prevalencia de bajo peso al nacer según la edad materna?
 
-4.  ¿Qué diferencias se observan entre departamentos de residencia materna?
+## Resultados
 
-5.  ¿Cómo varía el bajo peso al nacer según la edad materna?
-
-6.  ¿Qué efecto tienen los criterios de calidad y los datos ausentes sobre la muestra disponible para el análisis?
+Los resultados del análisis exploratorio, junto con sus visualizaciones, código e interpretación, se encuentran disponibles en el [informe reproducible elaborado en Quarto](https://lvillaluis28.github.io/bajo-peso-nacer-guatemala/exploracion_quarto.html).
 
 ## Datos
 
@@ -72,6 +72,14 @@ Los nombres y códigos municipales provienen de un archivo público de la **Secr
 El catálogo contiene los **340 municipios de Guatemala** y se utiliza para asignar nombres y códigos territoriales y para aproximar el peso relativo de los municipios mediante información poblacional.
 
 Los siete municipios incorporados después de 2009 solo pueden recibir registros a partir del año correspondiente definido en el script.
+
+Para la visualización geoespacial se utilizan los límites de los 340 municipios de Guatemala, obtenidos del [servicio de información geográfica de CONRED](https://sig.conred.gob.gt/server/rest/services/Hosted/Limites_municipales_340/FeatureServer/0).
+
+El archivo cartográfico se encuentra disponible en:
+
+`01_datos/datos_referencia/limites_municipales_guatemala.geojson`
+
+Los códigos municipales fueron armonizados con el catálogo de SEGEPLAN. Durante este proceso se identificó y corrigió una inconsistencia en los códigos correspondientes a Sansare y Sanarate, conservando intacto el archivo cartográfico original.
 
 ## Definición de bajo peso al nacer
 
@@ -147,7 +155,7 @@ El script describe la muestra analítica y genera visualizaciones reproducibles 
 
 3.  patrón estacional según mes de nacimiento;
 
-4.  diferencias de prevalencia entre departamentos;
+4.  diferencias de prevalencia entre departamentos y municipios;
 
 5.  prevalencia según grupo de edad materna;
 
@@ -159,63 +167,29 @@ Las visualizaciones utilizan líneas cuando el eje representa una secuencia temp
 
 ## Diccionario de variables
 
-El diccionario se genera mediante:
+| Variable | Descripción | Tipo de variable | Unidad de medida | Valores esperados | Permite NA |
+|------------|------------|------------|------------|------------|------------|
+| `record_id` | Identificador único | Identificador | No aplica | GTBPN000001–GTBPN100000; único por registro | No |
+| `birth_date` | Fecha de nacimiento | Fecha | AAAA-MM-DD | 2009-01-01 a 2024-12-31 | No |
+| `sex` | Sexo registrado del recién nacido | Categórica nominal binaria | No aplica | Male; Female | No |
+| `birth_weight_g` | Peso al nacer | Cuantitativa continua | g | 500–5000 | No |
+| `low_birth_weight` | Indicador de bajo peso al nacer | Categórica nominal binaria | No aplica | 0 = ≥2500 g; 1 = \<2500 g | No |
+| `maternal_age` | Edad materna al momento del nacimiento | Cuantitativa discreta | Años | 12–49 | Sí |
+| `maternal_age_group` | Grupo de edad materna | Categórica ordinal | No aplica | \<15; 15–19; 20–24; 25–29; 30–34; 35–39; ≥40 | Sí |
+| `maternal_education` | Nivel educacional materno agrupado | Categórica ordinal | No aplica | None; Primary; Secondary; Higher education | Sí |
+| `maternal_indigenous_status` | Pertenencia indígena materna | Categórica nominal binaria | No aplica | Indigenous; Non-Indigenous | Sí |
+| `maternal_marital_status` | Estado marital materno | Categórica nominal | No aplica | Single; Married; Consensual union | Sí |
+| `birth_attendance` | Categoría de la persona que atendió el parto | Categórica nominal | No aplica | Medical; Paramedical; Comadrona; Empirical; None | No |
+| `birth_place_group` | Lugar del parto agrupado | Categórica nominal | No aplica | Health facility; Home; Other | No |
+| `delivery_mode` | Vía del parto | Categórica nominal binaria | No aplica | Vaginal; Cesarean | No |
+| `maternal_department_code` | Código del departamento de residencia materna | Categórica nominal | No aplica | 01–22 | No |
+| `maternal_department_name` | Nombre del departamento de residencia materna | Categórica nominal | No aplica | 22 departamentos de Guatemala | No |
+| `maternal_municipality_code` | Código del municipio de residencia materna | Categórica nominal | No aplica | Código de cuatro dígitos; 340 municipios | No |
+| `maternal_municipality_name` | Nombre del municipio de residencia materna | Categórica nominal | No aplica | 340 municipios de Guatemala | No |
+| `eligible_national_lbw` | Elegibilidad para análisis nacional de bajo peso al nacer | Categórica nominal binaria | No aplica | TRUE; FALSE | No |
+| `eligible_spatial_lbw` | Elegibilidad para análisis territorial de bajo peso al nacer | Categórica nominal binaria | No aplica | TRUE; FALSE | No |
 
-```         
-02_scripts/04_generar_diccionario.R
-```
-
-y se guarda como:
-
-```         
-04_documentacion/diccionario_variables.xlsx
-```
-
-El archivo documenta para cada variable:
-
-- nombre;
-
-- descripción;
-
-- tipo de variable;
-
-- unidad de medida;
-
-- valores esperados;
-
-- posibilidad de valores ausentes.
-
-Los tipos de variable se definen según su naturaleza estadística, por ejemplo, cuantitativa continua, cuantitativa discreta, categórica nominal, categórica nominal binaria y categórica ordina.
-
-## Variables principales
-
-| **Variable** | **Descripción** |
-|----|----|
-| `record_id` | Identificador ficticio único |
-| `birth_date` | Fecha de nacimiento |
-| `birth_year` | Año de nacimiento |
-| `birth_month` | Mes de nacimiento |
-| `sex` | Sexo registrado del recién nacido |
-| `birth_weight_g` | Peso al nacer en gramos |
-| `low_birth_weight` | Indicador de peso al nacer \<2500 g |
-| `weight_review_status` | Clasificación del peso según criterios de revisión |
-| `maternal_age` | Edad materna en años |
-| `maternal_age_group` | Grupo de edad materna |
-| `maternal_education` | Nivel educacional materno agrupado |
-| `maternal_indigenous_status` | Pertenencia indígena materna agrupada |
-| `maternal_marital_status` | Estado marital materno |
-| `birth_attendance` | Categoría de persona que atendió el parto |
-| `birth_place_group` | Lugar del parto agrupado |
-| `delivery_mode` | Vía del parto |
-| `maternal_department_code` | Código del departamento de residencia materna |
-| `maternal_department_name` | Departamento de residencia materna |
-| `maternal_municipality_code` | Código del municipio de residencia materna |
-| `maternal_municipality_name` | Municipio de residencia materna |
-| `quality_issue` | Problema crítico de calidad identificado |
-| `eligible_national_lbw` | Elegibilidad para análisis nacional |
-| `eligible_spatial_lbw` | Elegibilidad para análisis territorial |
-
-La descripción completa y los valores esperados se encuentran en el diccionario de variables.
+El diccionario completo se genera mediante el script [`04_generar_diccionario.R`](02_scripts/04_generar_diccionario.R) y está disponible en formato Excel en [`04_documentacion/diccionario_variables.xlsx`](04_documentacion/diccionario_variables.xlsx).
 
 ## Patrones incorporados en la simulación
 
@@ -270,147 +244,59 @@ bajo-peso-nacer-guatemala/
 └── README.md
 ```
 
-### `01_datos/`
-
-Contiene la base simulada, la muestra analítica y los archivos públicos de referencia necesarios para reproducir el proceso.
-
-### `02_scripts/`
-
-Contiene los scripts de R numerados según su orden de ejecución.
-
-### `03_resultados/`
-
-Contiene productos derivados del análisis, principalmente figuras reproducibles.
-
-### `04_documentacion/`
-
-Contiene documentación complementaria del proyecto, actualmente el diccionario de variables.
-
-## Cómo reproducir el proyecto
-
-1.  Clonar o descargar este repositorio.
-
-2.  Abrir `bajo-peso-nacer-guatemala.Rproj` en RStudio.
-
-3.  Verificar que el catálogo territorial esté disponible en:
-
-```         
-
-01_datos/datos_referencia/catalogo_municipios_segeplan_2026.xlsx
-```
-
-4.  Instalar los paquetes requeridos por los scripts si aún no están disponibles.
-
-5.  Ejecutar los scripts desde la raíz del proyecto y en el siguiente orden:
-
-``` r
-source("02_scripts/01_generar_base_sintetica.R")
-source("02_scripts/02_preparar_base_analitica.R")
-source("02_scripts/03_analisis_exploratorio.R")
-source("02_scripts/04_generar_diccionario.R")
-```
-
-La secuencia completa es:
-
-``` text
-catálogo territorial
-        ↓
-generación de 100 000 registros
-        ↓
-validación de la base simulada
-        ↓
-aplicación de criterios de exclusión
-        ↓
-muestra analítica
-        ↓
-análisis exploratorio y visualizaciones
-        ↓
-documentación de variables
-```
-
-Los productos derivados pueden eliminarse y regenerarse ejecutando nuevamente los scripts correspondientes.
-
 ## Validaciones automáticas
 
-Durante la generación y preparación de los datos se realizan controles sobre:
+La generación de la base simulada y la preparación de la muestra analítica incluyen controles automáticos de integridad, consistencia y calidad de los datos.
 
-- número total de registros;
+| Etapa | Validación | Criterio de aceptación |
+|------------------------|------------------------|------------------------|
+| Catálogo territorial | Cobertura territorial | 340 municipios únicos y 22 departamentos. |
+| Catálogo territorial | Códigos departamentales | Todos los códigos pertenecen al catálogo de departamentos. |
+| Catálogo territorial | Población municipal | Todos los valores poblacionales son mayores que cero. |
+| Cartografía municipal | Cobertura territorial | Exactamente 340 registros municipales. |
+| Cartografía municipal | Integridad de códigos | Códigos municipales únicos y sin valores ausentes. |
+| Cartografía municipal | Correspondencia territorial | Coincidencia de todos los códigos municipales con el catálogo de SEGEPLAN. |
+| Cartografía municipal | Armonización de códigos | Correspondencia correcta de los códigos de Sansare (0206) y Sanarate (0207). |
+| Cartografía municipal | Integridad geométrica | Geometrías válidas y no vacías. |
+| Análisis geoespacial | Correspondencia con la base analítica | Todos los códigos municipales de la base analítica deben estar presentes en la cartografía y no contener valores ausentes. |
+| Análisis geoespacial | Validez del desenlace | El indicador de bajo peso al nacer únicamente puede tomar los valores 0 y 1. |
+| Análisis geoespacial | Integridad de la unión de datos | Se conserva el número de registros cartográficos y los totales de nacimientos y casos de bajo peso al nacer de la base analítica. |
+| Base simulada | Número de registros | Exactamente 100 000 registros. |
+| Base simulada | Período de estudio | 16 años distintos, comprendidos entre 2009 y 2024. |
+| Base simulada | Cobertura departamental | 22 departamentos distintos, sin contar valores ausentes. |
+| Base simulada | Cobertura municipal | 340 municipios distintos, sin contar valores ausentes. |
+| Base simulada | Formato de códigos municipales | Exactamente cuatro dígitos en los códigos no ausentes. |
+| Base simulada | Coherencia territorial | Los primeros dos dígitos del código municipal coinciden con el código departamental. |
+| Base simulada | Problemas críticos de calidad | Máximo 3 % de los registros. |
+| Base simulada | Datos ausentes en variables maternas | Máximo 5 % por variable: edad, grupo de edad, educación, pertenencia indígena y estado marital. |
+| Base simulada | Peso al nacer desconocido | Exactamente 600 registros (0,6 %). |
+| Base simulada | Pesos extremos inferiores | Exactamente 200 registros con peso inferior a 500 g. |
+| Base simulada | Pesos extremos superiores | Exactamente 200 registros con peso superior a 5000 g. |
+| Base simulada | Elegibilidad nacional | Máximo 3 % de registros no elegibles. |
+| Base simulada | Elegibilidad territorial | Máximo 3 % de registros no elegibles. |
+| Base analítica | Número de registros | Coincide con el número de registros incluidos tras aplicar los criterios de exclusión. |
+| Base analítica | Completitud del peso al nacer | Sin valores ausentes. |
+| Base analítica | Rango del peso al nacer | Entre 500 y 5000 g, inclusive. |
+| Base analítica | Completitud de la fecha de nacimiento | Sin valores ausentes. |
+| Base analítica | Completitud de la residencia materna | Sin valores ausentes en el código municipal. |
 
-- período de estudio;
+Los controles se implementan mediante `stopifnot()` en los scripts de generación y preparación de datos y en el análisis geoespacial desarrollado en Quarto. El incumplimiento de cualquiera de los criterios detiene la ejecución correspondiente.
 
-- número de departamentos y municipios;
+## Reproducción del análisis
 
-- formato y coherencia de códigos territoriales;
+Las dependencias y sus versiones se gestionan mediante `renv` y se encuentran registradas en el archivo `renv.lock`.
 
-- porcentaje de problemas críticos;
+Para restaurar el entorno computacional, abrir el proyecto en RStudio y ejecutar:
 
-- porcentaje de datos ausentes;
+``` r
+renv::restore()
+```
 
-- presencia de pesos desconocidos o extremos;
+Los scripts de la carpeta `02_scripts/` deben ejecutarse en orden numérico, desde la raíz del proyecto.
 
-- criterios de elegibilidad;
+El informe reproducible se genera mediante Quarto a partir del archivo `exploracion_quarto.qmd`.
 
-- tamaño final de la muestra analítica.
-
-Si alguna de las condiciones definidas no se cumple, la ejecución se detiene.
-
-## Reproducibilidad
-
-El proyecto sigue principios básicos de investigación reproducible:
-
-- los datos utilizados en los análisis pueden regenerarse mediante código;
-
-- se utiliza una semilla fija para controlar la generación aleatoria;
-
-- las rutas se definen de forma relativa a la raíz del proyecto;
-
-- los parámetros de simulación están documentados en el código;
-
-- las reglas de validación se ejecutan automáticamente;
-
-- las fuentes de referencia se mantienen separadas de los datos derivados;
-
-- la preparación de la muestra analítica se realiza mediante código;
-
-- los resultados se almacenan separadamente de los datos;
-
-- los archivos generados utilizan nombres estables y descriptivos;
-
-- Git y GitHub mantienen el historial de modificaciones.
-
-## Herramientas utilizadas
-
-- **R:** generación, validación, limpieza y análisis de los datos.
-
-- **RStudio:** desarrollo y organización del proyecto.
-
-- **ggplot2:** elaboración de visualizaciones.
-
-- **openxlsx:** generación del diccionario de variables en formato Excel.
-
-- **Quarto:** elaboración del informe reproducible.
-
-- **Git y GitHub:** control de versiones y publicación del proyecto.
-
-- **SEGEPLAN:** fuente pública de información territorial utilizada en la simulación.
-
-## Limitaciones
-
-Los datos disponibles en este repositorio son artificiales y fueron diseñados con fines docentes.
-
-Por lo tanto:
-
-- las prevalencias obtenidas no constituyen estimaciones oficiales;
-
-- las asociaciones observadas reflejan parcialmente las reglas utilizadas para generar los datos;
-
-- no pueden realizarse inferencias causales a partir de estos registros;
-
-- las diferencias territoriales no deben utilizarse para realizar comparaciones oficiales entre municipios o departamentos;
-
-- la ausencia de edad gestacional impide diferenciar bajo peso asociado a prematuridad de bajo peso asociado a restricción del crecimiento fetal;
-
-- los resultados deben interpretarse como demostraciones de métodos de manejo, validación, análisis y visualización de datos.
+Los datos simulados, la muestra analítica, las visualizaciones y el diccionario de variables pueden regenerarse mediante la ejecución de los scripts correspondientes.
 
 ## Estado actual
 
@@ -432,7 +318,13 @@ Actualmente se encuentran implementados:
 
 - generación reproducible del diccionario de variables.
 
-La siguiente etapa consiste en integrar estos elementos en un **informe reproducible mediante Quarto**, combinando texto, código, resultados y visualizaciones.
+- integración y validación de información cartográfica municipal;
+
+- visualización geoespacial interactiva de la prevalencia de bajo peso al nacer;
+
+- elaboración y publicación del informe reproducible mediante Quarto y GitHub Pages;
+
+- gestión del entorno computacional mediante `renv`.
 
 ## Uso de inteligencia artificial
 

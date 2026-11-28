@@ -147,7 +147,8 @@ Esta primera aproximación busca responder:
 1.  ¿Cómo se distribuye el peso al nacer en la muestra analítica?
 2.  ¿Cómo cambia la prevalencia de bajo peso al nacer entre 2009 y 2024?
 3.  ¿Existe un patrón estacional según el mes de nacimiento?
-4.  ¿Se observan diferencias entre departamentos y grupos de edad materna?
+4.  ¿Cómo varía la prevalencia de bajo peso al nacer según la edad materna?
+5.  ¿Cómo varía la prevalencia de bajo peso al nacer entre departamentos y municipios de residencia materna?
 
 ## De la base simulada a la muestra analítica
 
@@ -165,7 +166,6 @@ knitr::include_graphics(
 )
 ```
 
-Como se observa en @fig-exclusiones, el objetivo de la limpieza es retirar únicamente los registros que no cumplen los criterios necesarios para esta exploración.
 
 ## Una primera mirada al peso al nacer
 
@@ -173,7 +173,7 @@ En la muestra analítica, el peso medio al nacer es de **`r round(peso_medio)` g
 
 ```{r}
 #| label: fig-distribucion-peso
-#| fig-cap: "Distribución del peso al nacer en la muestra analítica."
+#| fig-cap: "Distribución del peso al nacer en la muestra analítica. La línea discontinua indica el umbral de 2500 g"
 #| fig-alt: "Histograma del peso al nacer entre 500 y 5000 gramos. Una línea vertical discontinua señala el umbral de 2500 gramos utilizado para definir bajo peso al nacer."
 #| fig-width: 8
 #| fig-height: 5
@@ -197,19 +197,20 @@ ggplot(
   labs(
     x = "Peso al nacer (g)",
     y = "Número de nacimientos",
-    title = "Distribución del peso al nacer",
-    subtitle = "La línea discontinua indica el umbral de 2500 g"
+    title = "Distribución del peso al nacer"
   ) +
   tema_grafico
 ```
 
-La distribución de @fig-distribucion-peso permite situar visualmente el punto de corte de 2500 g utilizado para definir el desenlace principal.
+
 
 ## Tendencia temporal
 
+La @fig-tendencia muestra una evolución temporal ascendente de la prevalencia de bajo peso al nacer entre los años 2009 a 2024, aunque con variaciones entre años. Se observa una caída en la prevalencia en el año 2020 probablemente derivado de los efectos de la pandemia por COVID-19. 
+
 ```{r}
 #| label: fig-tendencia
-#| fig-cap: "Prevalencia anual de bajo peso al nacer entre 2009 y 2024."
+#| fig-cap: "Prevalencia anual de bajo peso al nacer entre 2009 y 2024. Intervalos de confianza del 95%."
 #| fig-alt: "Gráfico de línea con la prevalencia anual de bajo peso al nacer entre 2009 y 2024. Cada punto incluye un intervalo de confianza del 95 por ciento."
 #| fig-width: 8
 #| fig-height: 5
@@ -250,24 +251,155 @@ ggplot(
   labs(
     x = "Año",
     y = "Bajo peso al nacer (%)",
-    title = "Prevalencia anual de bajo peso al nacer, 2009–2024",
-    subtitle = "Prevalencia e intervalo de confianza del 95%"
+    title = "Prevalencia anual de bajo peso al nacer, 2009–2024"
   ) +
   tema_grafico
 ```
 
-La @fig-tendencia muestra una evolución temporal ascendente de la prevalencia simulada, aunque con variaciones entre años. Esta tendencia forma parte de los patrones incorporados deliberadamente durante la generación de los datos y, por lo tanto, debe interpretarse únicamente como material para practicar el análisis reproducible.
+## Distribución municipal del bajo peso al nacer
+
+El mapa presenta la prevalencia de bajo peso al nacer por municipio de residencia materna para el período completo 2009–2024. Al situar el cursor sobre un municipio se puede consultar su nombre, departamento, número de nacimientos, casos de bajo peso al nacer, prevalencia e intervalo de confianza del 95 % (Wilson).
+
+```{r}
+#| label: mapa-municipal
+
+library(sf)
+library(leaflet)
+
+# Lectura y armonización de la cartografía municipal de CONRED
+municipios <- st_read(
+  "01_datos/datos_referencia/limites_municipales_guatemala.geojson",
+  quiet = TRUE
+) |>
+  st_transform(4326) |>
+  mutate(
+    maternal_municipality_code = sprintf("%04d", as.integer(cod_muni_1))
+  )
+
+# CONRED intercambia los códigos de Sansare y Sanarate respecto de SEGEPLAN.
+municipios <- municipios |>
+  mutate(
+    maternal_municipality_code = case_when(
+      maternal_municipality_code == "0206" & nombre_1 == "Sanarate" ~ "0207",
+      maternal_municipality_code == "0207" & nombre_1 == "Sansare" ~ "0206",
+      TRUE ~ maternal_municipality_code
+    )
+  )
+
+catalogo <- readxl::read_excel(
+  "01_datos/datos_referencia/catalogo_municipios_segeplan_2026.xlsx",
+  sheet = "CALCULO 2026"
+)
+
+codigos_catalogo <- sprintf(
+  "%04d", as.integer(catalogo$`Código de municipio`)
+)
+
+# Validación de la cartografía y de los códigos de unión
+stopifnot(
+  nrow(municipios) == 340L,
+  !anyNA(municipios$maternal_municipality_code),
+  !anyDuplicated(municipios$maternal_municipality_code),
+  setequal(municipios$maternal_municipality_code, codigos_catalogo),
+  municipios$nombre_1[municipios$maternal_municipality_code == "0206"] == "Sansare",
+  municipios$nombre_1[municipios$maternal_municipality_code == "0207"] == "Sanarate",
+  !any(st_is_empty(municipios)),
+  all(st_is_valid(st_transform(municipios, 32615))),
+  !anyNA(base$maternal_municipality_code),
+  all(base$maternal_municipality_code %in% municipios$maternal_municipality_code),
+  all(base$low_birth_weight %in% c(0, 1))
+)
+
+# Prevalencia municipal e intervalos de confianza de Wilson
+resumen_municipal <- resumir_lbw(
+  base,
+  maternal_municipality_code
+)
+
+mapa_datos <- municipios |>
+  left_join(resumen_municipal, by = "maternal_municipality_code")
+
+stopifnot(
+  nrow(mapa_datos) == nrow(municipios),
+  sum(mapa_datos$n, na.rm = TRUE) == nrow(base),
+  sum(mapa_datos$casos, na.rm = TRUE) == sum(base$low_birth_weight == 1)
+)
+
+# Información disponible al situar el cursor sobre cada municipio
+etiquetas <- ifelse(
+  is.na(mapa_datos$n),
+  sprintf(
+    "<b>%s</b><br>Departamento: %s<br>Sin registros en la muestra analítica",
+    htmltools::htmlEscape(mapa_datos$nombre_1),
+    htmltools::htmlEscape(mapa_datos$depto_1)
+  ),
+  sprintf(
+    paste0(
+      "<b>%s</b><br>Departamento: %s<br>",
+      "Nacimientos: %s<br>Casos de BPN: %s<br>",
+      "Prevalencia: %s %%<br>IC95 %%: %s–%s %%"
+    ),
+    htmltools::htmlEscape(mapa_datos$nombre_1),
+    htmltools::htmlEscape(mapa_datos$depto_1),
+    format(mapa_datos$n, big.mark = ".", trim = TRUE),
+    format(mapa_datos$casos, big.mark = ".", trim = TRUE),
+    formatC(mapa_datos$prevalencia, format = "f", digits = 1, decimal.mark = ","),
+    formatC(mapa_datos$li95, format = "f", digits = 1, decimal.mark = ","),
+    formatC(mapa_datos$ls95, format = "f", digits = 1, decimal.mark = ",")
+  )
+)
+
+paleta <- colorNumeric(
+  palette = "viridis",
+  domain = mapa_datos$prevalencia,
+  na.color = "#D9D9D9"
+)
+
+limites <- st_bbox(mapa_datos)
+
+leaflet(mapa_datos, height = 550) |>
+  addPolygons(
+    fillColor = ~paleta(prevalencia),
+    fillOpacity = 0.9,
+    color = "#FFFFFF",
+    weight = 0.5,
+    opacity = 1,
+    label = lapply(etiquetas, htmltools::HTML),
+    popup = etiquetas,
+    highlightOptions = highlightOptions(
+      weight = 2,
+      color = "#333333",
+      bringToFront = TRUE
+    )
+  ) |>
+  addLegend(
+    position = "bottomright",
+    pal = paleta,
+    values = ~prevalencia,
+    title = "Prevalencia de BPN (%)",
+    opacity = 0.9,
+    na.label = "Sin datos"
+  ) |>
+  fitBounds(
+    lng1 = unname(limites["xmin"]),
+    lat1 = unname(limites["ymin"]),
+    lng2 = unname(limites["xmax"]),
+    lat2 = unname(limites["ymax"])
+  )
+```
+
+
+**Fuente cartográfica:** [CONRED, límites municipales de Guatemala](https://sig.conred.gob.gt/server/rest/services/Hosted/Limites_municipales_340/FeatureServer/0). Los códigos de Sansare y Sanarate se armonizaron con el catálogo de SEGEPLAN sin modificar el archivo original.
+
 
 ## Otros patrones exploratorios
-
-Las siguientes visualizaciones se agrupan en pestañas para comparar distintos aspectos de la base sin alargar innecesariamente el documento.
 
 ::: panel-tabset
 ### Estacionalidad
 
 ```{r}
 #| label: fig-estacionalidad
-#| fig-cap: "Prevalencia de bajo peso al nacer según mes de nacimiento."
+#| fig-cap: "Prevalencia de bajo peso al nacer según mes de nacimiento. Intervalos de confianza del 95%."
 #| fig-alt: "Gráfico de línea de enero a diciembre con prevalencias mensuales de bajo peso al nacer e intervalos de confianza del 95 por ciento."
 #| fig-width: 8
 #| fig-height: 5
@@ -311,8 +443,7 @@ ggplot(
   labs(
     x = "Mes de nacimiento",
     y = "Bajo peso al nacer (%)",
-    title = "Patrón estacional del bajo peso al nacer",
-    subtitle = "Prevalencia e intervalo de confianza del 95%"
+    title = "Patrón estacional del bajo peso al nacer"
   ) +
   tema_grafico
 ```
@@ -323,7 +454,7 @@ En @fig-estacionalidad se explora si la frecuencia de bajo peso al nacer present
 
 ```{r}
 #| label: fig-departamento
-#| fig-cap: "Prevalencia de bajo peso al nacer por departamento de residencia materna."
+#| fig-cap: "Prevalencia de bajo peso al nacer por departamento de residencia materna. Intervalos de confianza del 95%."
 #| fig-alt: "Gráfico de puntos ordenado que compara los 22 departamentos de Guatemala según su prevalencia de bajo peso al nacer, con intervalos de confianza del 95 por ciento."
 #| fig-width: 8
 #| fig-height: 7
@@ -361,8 +492,7 @@ ggplot(
   labs(
     x = "Bajo peso al nacer (%)",
     y = NULL,
-    title = "Variación del bajo peso al nacer entre departamentos",
-    subtitle = "Prevalencia e intervalo de confianza del 95%"
+    title = "Variación del bajo peso al nacer entre departamentos"
   ) +
   tema_grafico
 ```
@@ -373,7 +503,7 @@ La @fig-departamento permite ordenar los territorios según su prevalencia simul
 
 ```{r}
 #| label: fig-edad
-#| fig-cap: "Prevalencia de bajo peso al nacer según grupo de edad materna."
+#| fig-cap: "Prevalencia de bajo peso al nacer según grupo de edad materna. Intervalos de confianza del 95%."
 #| fig-alt: "Gráfico de puntos con siete grupos de edad materna y sus prevalencias de bajo peso al nacer, acompañadas de intervalos de confianza del 95 por ciento."
 #| fig-width: 8
 #| fig-height: 5
@@ -423,8 +553,7 @@ ggplot(
   labs(
     x = "Edad materna (años)",
     y = "Bajo peso al nacer (%)",
-    title = "Bajo peso al nacer según edad materna",
-    subtitle = "Prevalencia e intervalo de confianza del 95%"
+    title = "Bajo peso al nacer según edad materna"
   ) +
   tema_grafico
 ```
@@ -444,6 +573,3 @@ Esta decisión evita aplicar una eliminación por casos completos a variables qu
 Este documento corresponde a una primera exploración de Quarto aplicada al proyecto. Su objetivo es probar un flujo en el que los datos, los cálculos, el texto y las visualizaciones se actualicen de forma reproducible al volver a renderizar el archivo.
 :::
 
-## Próximos pasos
-
-Las siguientes etapas contemplan ampliar la descripción de las características maternas y del nacimiento, revisar otras comparaciones territoriales y consolidar la estructura del documento como base del informe final del proyecto.
