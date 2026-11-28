@@ -7,7 +7,27 @@
 
 > **Importante:** los registros individuales contenidos en este repositorio son datos generados artificialmente con fines docentes y de reproducibilidad. Ninguna fila corresponde a una persona real. La simulación reproduce de manera aproximada patrones demográficos, temporales y epidemiológicos plausibles de los nacimientos en Guatemala, pero no debe utilizarse para producir estimaciones oficiales.
 
-## Resumen del proyecto
+## Índice {#índice}
+
+1.  [Resumen del proyecto](#resumen-del-proyecto)
+2.  [Preguntas exploratorias](#preguntas-exploratorias)
+3.  [Resultados](#resultados)
+4.  [Datos](#datos)
+    - [Base simulada](#base-simulada)
+    - [Información territorial](#información-territorial)
+5.  [Definición de bajo peso al nacer](#definición-de-bajo-peso-al-nacer)
+6.  [Problemas de calidad y datos ausentes](#problemas-de-calidad-y-datos-ausentes)
+7.  [Preparación de la muestra analítica](#preparación-de-la-muestra-analítica)
+8.  [Análisis exploratorio](#análisis-exploratorio)
+9.  [Diccionario de variables](#diccionario-de-variables)
+10. [Patrones incorporados en la simulación](#patrones-incorporados-en-la-simulación)
+11. [Organización del proyecto](#organización-del-proyecto)
+12. [Validaciones automáticas](#validaciones-automáticas)
+13. [Reproducción del análisis](#reproducción-del-análisis)
+14. [Estado actual](#estado-actual)
+15. [Uso de inteligencia artificial](#uso-de-inteligencia-artificial)
+
+## Resumen del proyecto {#resumen-del-proyecto}
 
 Este proyecto se desarrolla en el marco del curso de Visualización y Análisis de Datos Medioambientales de la Pontificia Universidad Católica de Chile, bajo la orientación de la profesora [Sara Acevedo](https://github.com/Saryace).
 
@@ -21,7 +41,9 @@ La simulación incorpora de forma deliberada patrones temporales y territoriales
 
 El objetivo es disponer de una base suficientemente realista para desarrollar un flujo completo y reproducible de **generación, validación, limpieza, análisis exploratorio y visualización de datos**.
 
-## Preguntas exploratorias
+[Volver al índice](#índice)
+
+## Preguntas exploratorias {#preguntas-exploratorias}
 
 1.  ¿Cómo se distribuye el peso al nacer en la población simulada?
 2.  ¿Cómo ha evolucionado la prevalencia de bajo peso al nacer entre 2009 y 2024?
@@ -29,13 +51,17 @@ El objetivo es disponer de una base suficientemente realista para desarrollar un
 4.  ¿Cómo varía la prevalencia de bajo peso al nacer entre departamentos y municipios de residencia materna?
 5.  ¿Cómo varía la prevalencia de bajo peso al nacer según la edad materna?
 
-## Resultados
+[Volver al índice](#índice)
+
+## Resultados {#resultados}
 
 Los resultados del análisis exploratorio, junto con sus visualizaciones, código e interpretación, se encuentran disponibles en el [informe reproducible elaborado en Quarto](https://lvillaluis28.github.io/bajo-peso-nacer-guatemala/exploracion_quarto.html).
 
-## Datos
+[Volver al índice](#índice)
 
-### Base simulada
+## Datos {#datos}
+
+### Base simulada {#base-simulada}
 
 La base inicial contiene **100 000 registros generados artificialmente** correspondientes al período 2009–2024.
 
@@ -61,7 +87,7 @@ Por lo tanto, ejecutar nuevamente el script con las mismas dependencias y archiv
 
 La simulación no selecciona, modifica ni anonimiza registros individuales de una base real. Cada observación se genera mediante distribuciones probabilísticas definidas explícitamente en el código.
 
-### Información territorial
+### Información territorial {#información-territorial}
 
 Los nombres y códigos municipales provienen de un archivo público de la **Secretaría de Planificación y Programación de la Presidencia de Guatemala (SEGEPLAN)**:
 
@@ -81,7 +107,9 @@ El archivo cartográfico se encuentra disponible en:
 
 Los códigos municipales fueron armonizados con el catálogo de SEGEPLAN. Durante este proceso se identificó y corrigió una inconsistencia en los códigos correspondientes a Sansare y Sanarate, conservando intacto el archivo cartográfico original.
 
-## Definición de bajo peso al nacer
+[Volver al índice](#índice)
+
+## Definición de bajo peso al nacer {#definición-de-bajo-peso-al-nacer}
 
 Se define bajo peso al nacer como:
 
@@ -99,7 +127,9 @@ Para el análisis se consideran plausibles los pesos comprendidos entre **500 y 
 
 Los valores inferiores a 500 g o superiores a 5000 g se introducen deliberadamente en una pequeña proporción de registros para permitir ejercicios de validación y limpieza, pero no se consideran elegibles para la muestra analítica.
 
-## Problemas de calidad y datos ausentes
+[Volver al índice](#índice)
+
+## Problemas de calidad y datos ausentes {#problemas-de-calidad-y-datos-ausentes}
 
 La base inicial contiene problemas de calidad introducidos deliberadamente para reproducir situaciones frecuentes en bases administrativas.
 
@@ -113,7 +143,9 @@ La base inicial contiene problemas de calidad introducidos deliberadamente para 
 
 También se permiten valores ausentes en variables maternas como edad, educación, pertenencia indígena y estado marital. Estos registros no se eliminan automáticamente, ya que la presencia de `NA` en estas variables no impide necesariamente los análisis principales.
 
-## Preparación de la muestra analítica
+[Volver al índice](#índice)
+
+## Preparación de la muestra analítica {#preparación-de-la-muestra-analítica}
 
 El script:
 
@@ -139,7 +171,9 @@ Para este proyecto exploratorio se utiliza una **muestra analítica única**, qu
 
 Las variables `eligible_national_lbw` y `eligible_spatial_lbw` permanecen en la base original para mostrar que los criterios de elegibilidad pueden variar según la pregunta de investigación. Por ejemplo, un análisis exclusivamente nacional puede utilizar registros con peso válido aunque el municipio sea desconocido.
 
-## Análisis exploratorio
+[Volver al índice](#índice)
+
+## Análisis exploratorio {#análisis-exploratorio}
 
 El análisis exploratorio se realiza mediante:
 
@@ -165,10 +199,12 @@ Las prevalencias por año, mes, departamento y grupo de edad se acompañan de **
 
 Las visualizaciones utilizan líneas cuando el eje representa una secuencia temporal y gráficos basados en posición para comparar categorías, evitando representaciones innecesariamente complejas o potencialmente engañosas.
 
-## Diccionario de variables
+[Volver al índice](#índice)
+
+## Diccionario de variables {#diccionario-de-variables}
 
 | Variable | Descripción | Tipo de variable | Unidad de medida | Valores esperados | Permite NA |
-|------------|------------|------------|------------|------------|------------|
+|----|----|----|----|----|----|
 | `record_id` | Identificador único | Identificador | No aplica | GTBPN000001–GTBPN100000; único por registro | No |
 | `birth_date` | Fecha de nacimiento | Fecha | AAAA-MM-DD | 2009-01-01 a 2024-12-31 | No |
 | `sex` | Sexo registrado del recién nacido | Categórica nominal binaria | No aplica | Male; Female | No |
@@ -191,7 +227,9 @@ Las visualizaciones utilizan líneas cuando el eje representa una secuencia temp
 
 El diccionario completo se genera mediante el script [`04_generar_diccionario.R`](02_scripts/04_generar_diccionario.R) y está disponible en formato Excel en [`04_documentacion/diccionario_variables.xlsx`](04_documentacion/diccionario_variables.xlsx).
 
-## Patrones incorporados en la simulación
+[Volver al índice](#índice)
+
+## Patrones incorporados en la simulación {#patrones-incorporados-en-la-simulación}
 
 La generación de los datos no supone independencia absoluta entre las variables.
 
@@ -211,45 +249,68 @@ El riesgo de bajo peso al nacer depende probabilísticamente de distintas caract
 
 Estas relaciones son **parámetros de simulación** y no deben interpretarse como estimaciones causales ni como resultados epidemiológicos obtenidos de la población guatemalteca.
 
-## Organización del proyecto
+[Volver al índice](#índice)
+
+## Organización del proyecto {#organización-del-proyecto}
 
 ``` text
 bajo-peso-nacer-guatemala/
 ├── 01_datos/
-│   ├── nacimientos_guatemala.rds
-│   ├── nacimientos_analisis.rds
-│   └── datos_referencia/
-│       └── catalogo_municipios_segeplan_2026.xlsx
+│   ├── nacimientos_guatemala.rds                    # Base de datos simulada original
+│   ├── nacimientos_analisis.rds                     # Base analítica posterior a las exclusiones
+│   └── datos_referencia/                            # Fuentes públicas de información territorial
+│       ├── catalogo_municipios_segeplan_2026.xlsx    # Catálogo y población municipal de SEGEPLAN
+│       └── limites_municipales_guatemala.geojson    # Límites municipales obtenidos de CONRED
 │
 ├── 02_scripts/
-│   ├── 01_generar_base_sintetica.R
-│   ├── 02_preparar_base_analitica.R
-│   ├── 03_analisis_exploratorio.R
-│   └── 04_generar_diccionario.R
+│   ├── 01_generar_base_sintetica.R                   # Generación y validación de datos simulados
+│   ├── 02_preparar_base_analitica.R                  # Aplicación de criterios de exclusión
+│   ├── 03_analisis_exploratorio.R                    # Análisis descriptivo y visualizaciones
+│   └── 04_generar_diccionario.R                      # Generación del diccionario de variables
 │
 ├── 03_resultados/
-│   ├── 01_grafico-exclusiones.png
-│   ├── 02_grafico-distribucion-peso.png
-│   ├── 03_grafico-tendencia-lbw.png
-│   ├── 04_grafico-estacionalidad-lbw.png
-│   ├── 05_grafico-lbw-departamento.png
-│   ├── 06_grafico-lbw-edad-materna.png
-│   └── 07_grafico-datos-ausentes.png
+│   ├── 01_grafico-exclusiones.png                   # Flujo de selección de la muestra analítica
+│   ├── 02_grafico-distribucion-peso.png              # Distribución del peso al nacer
+│   ├── 03_grafico-tendencia-lbw.png                  # Prevalencia anual de BPN
+│   ├── 04_grafico-estacionalidad-lbw.png             # Prevalencia mensual de BPN
+│   ├── 05_grafico-lbw-departamento.png               # Prevalencia de BPN por departamento
+│   ├── 06_grafico-lbw-edad-materna.png               # Prevalencia de BPN según edad materna
+│   └── 07_grafico-datos-ausentes.png                 # Completitud de las variables maternas
 │
 ├── 04_documentacion/
-│   └── diccionario_variables.xlsx
+│   └── diccionario_variables.xlsx                   # Diccionario de variables de la base analítica
 │
-├── bajo-peso-nacer-guatemala.Rproj
-├── .gitignore
-└── README.md
+├── docs/                                            # Sitio web generado mediante Quarto
+│   ├── 03_resultados/                               # Recursos gráficos del informe
+│   ├── site_libs/                                   # Recursos necesarios para la visualización web
+│   ├── exploracion_quarto.html                      # Informe reproducible publicado
+│   ├── index.html                                   # Página de entrada del sitio web
+│   └── search.json                                  # Índice de búsqueda del sitio web
+│
+├── renv/                                            # Configuración del entorno computacional
+│   ├── activate.R                                   # Activación del entorno de R
+│   ├── settings.json                                # Configuración de renv
+│   └── .gitignore                                   # Exclusiones del entorno local
+│
+├── .Rprofile                                        # Activación automática de renv
+├── .gitignore                                       # Archivos excluidos del control de versiones
+├── _quarto.yml                                      # Configuración del sitio web de Quarto
+├── exploracion_quarto.qmd                           # Informe reproducible y análisis geoespacial
+├── index.qmd                                        # Documento fuente de la página de entrada
+├── bajo-peso-nacer-guatemala.Rproj                    # Archivo de proyecto de RStudio
+├── renv.lock                                        # Registro de dependencias y sus versiones
+├── LICENSE                                          # Licencia MIT
+└── README.md                                        # Documentación general del proyecto
 ```
 
-## Validaciones automáticas
+[Volver al índice](#índice)
+
+## Validaciones automáticas {#validaciones-automáticas}
 
 La generación de la base simulada y la preparación de la muestra analítica incluyen controles automáticos de integridad, consistencia y calidad de los datos.
 
 | Etapa | Validación | Criterio de aceptación |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | Catálogo territorial | Cobertura territorial | 340 municipios únicos y 22 departamentos. |
 | Catálogo territorial | Códigos departamentales | Todos los códigos pertenecen al catálogo de departamentos. |
 | Catálogo territorial | Población municipal | Todos los valores poblacionales son mayores que cero. |
@@ -282,7 +343,9 @@ La generación de la base simulada y la preparación de la muestra analítica in
 
 Los controles se implementan mediante `stopifnot()` en los scripts de generación y preparación de datos y en el análisis geoespacial desarrollado en Quarto. El incumplimiento de cualquiera de los criterios detiene la ejecución correspondiente.
 
-## Reproducción del análisis
+[Volver al índice](#índice)
+
+## Reproducción del análisis {#reproducción-del-análisis}
 
 Las dependencias y sus versiones se gestionan mediante `renv` y se encuentran registradas en el archivo `renv.lock`.
 
@@ -298,7 +361,9 @@ El informe reproducible se genera mediante Quarto a partir del archivo `explorac
 
 Los datos simulados, la muestra analítica, las visualizaciones y el diccionario de variables pueden regenerarse mediante la ejecución de los scripts correspondientes.
 
-## Estado actual
+[Volver al índice](#índice)
+
+## Estado actual {#estado-actual}
 
 Actualmente se encuentran implementados:
 
@@ -326,8 +391,12 @@ Actualmente se encuentran implementados:
 
 - gestión del entorno computacional mediante `renv`.
 
-## Uso de inteligencia artificial
+[Volver al índice](#índice)
+
+## Uso de inteligencia artificial {#uso-de-inteligencia-artificial}
 
 Se utilizó **ChatGPT (OpenAI)** como herramienta de apoyo para revisar la estructura del proyecto, apoyar la redacción de documentación y desarrollar y depurar código en R
 
 La definición de las preguntas de investigación, las decisiones metodológicas, la revisión del código y la interpretación de los resultados permanecen bajo responsabilidad del autor.
+
+[Volver al índice](#índice)
