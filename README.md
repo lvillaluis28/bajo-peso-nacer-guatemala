@@ -7,7 +7,7 @@
 
 > **Importante:** los registros individuales contenidos en este repositorio son datos generados artificialmente con fines docentes y de reproducibilidad. Ninguna fila corresponde a una persona real. La simulación reproduce de manera aproximada patrones demográficos, temporales y epidemiológicos plausibles de los nacimientos en Guatemala, pero no debe utilizarse para producir estimaciones oficiales.
 
-## Índice {#índice}
+## Índice
 
 1.  [Resumen del proyecto](#resumen-del-proyecto)
 2.  [Preguntas exploratorias](#preguntas-exploratorias)
@@ -27,7 +27,7 @@
 14. [Estado actual](#estado-actual)
 15. [Uso de inteligencia artificial](#uso-de-inteligencia-artificial)
 
-## Resumen del proyecto {#resumen-del-proyecto}
+## Resumen del proyecto
 
 Este proyecto se desarrolla en el marco del curso de Visualización y Análisis de Datos Medioambientales de la Pontificia Universidad Católica de Chile, bajo la orientación de la profesora [Sara Acevedo](https://github.com/Saryace).
 
@@ -43,7 +43,7 @@ El objetivo es disponer de una base suficientemente realista para desarrollar un
 
 [Volver al índice](#índice)
 
-## Preguntas exploratorias {#preguntas-exploratorias}
+## Preguntas exploratorias
 
 1.  ¿Cómo se distribuye el peso al nacer en la población simulada?
 2.  ¿Cómo ha evolucionado la prevalencia de bajo peso al nacer entre 2009 y 2024?
@@ -53,15 +53,15 @@ El objetivo es disponer de una base suficientemente realista para desarrollar un
 
 [Volver al índice](#índice)
 
-## Resultados {#resultados}
+## Resultados
 
 Los resultados del análisis exploratorio, junto con sus visualizaciones, código e interpretación, se encuentran disponibles en el [informe reproducible elaborado en Quarto](https://lvillaluis28.github.io/bajo-peso-nacer-guatemala/exploracion_quarto.html).
 
 [Volver al índice](#índice)
 
-## Datos {#datos}
+## Datos
 
-### Base simulada {#base-simulada}
+### Base simulada
 
 La base inicial contiene **100 000 registros generados artificialmente** correspondientes al período 2009–2024.
 
@@ -87,7 +87,7 @@ Por lo tanto, ejecutar nuevamente el script con las mismas dependencias y archiv
 
 La simulación no selecciona, modifica ni anonimiza registros individuales de una base real. Cada observación se genera mediante distribuciones probabilísticas definidas explícitamente en el código.
 
-### Información territorial {#información-territorial}
+### Información territorial
 
 Los nombres y códigos municipales provienen de un archivo público de la **Secretaría de Planificación y Programación de la Presidencia de Guatemala (SEGEPLAN)**:
 
@@ -109,7 +109,7 @@ Los códigos municipales fueron armonizados con el catálogo de SEGEPLAN. Durant
 
 [Volver al índice](#índice)
 
-## Definición de bajo peso al nacer {#definición-de-bajo-peso-al-nacer}
+## Definición de bajo peso al nacer
 
 Se define bajo peso al nacer como:
 
@@ -129,7 +129,7 @@ Los valores inferiores a 500 g o superiores a 5000 g se introducen deliberadamen
 
 [Volver al índice](#índice)
 
-## Problemas de calidad y datos ausentes {#problemas-de-calidad-y-datos-ausentes}
+## Problemas de calidad y datos ausentes
 
 La base inicial contiene problemas de calidad introducidos deliberadamente para reproducir situaciones frecuentes en bases administrativas.
 
@@ -145,7 +145,7 @@ También se permiten valores ausentes en variables maternas como edad, educació
 
 [Volver al índice](#índice)
 
-## Preparación de la muestra analítica {#preparación-de-la-muestra-analítica}
+## Preparación de la muestra analítica
 
 El script:
 
@@ -173,7 +173,7 @@ Las variables `eligible_national_lbw` y `eligible_spatial_lbw` permanecen en la 
 
 [Volver al índice](#índice)
 
-## Análisis exploratorio {#análisis-exploratorio}
+## Análisis exploratorio
 
 El análisis exploratorio se realiza mediante:
 
@@ -201,10 +201,10 @@ Las visualizaciones utilizan líneas cuando el eje representa una secuencia temp
 
 [Volver al índice](#índice)
 
-## Diccionario de variables {#diccionario-de-variables}
+## Diccionario de variables
 
 | Variable | Descripción | Tipo de variable | Unidad de medida | Valores esperados | Permite NA |
-|----|----|----|----|----|----|
+|------------|------------|------------|------------|------------|------------|
 | `record_id` | Identificador único | Identificador | No aplica | GTBPN000001–GTBPN100000; único por registro | No |
 | `birth_date` | Fecha de nacimiento | Fecha | AAAA-MM-DD | 2009-01-01 a 2024-12-31 | No |
 | `sex` | Sexo registrado del recién nacido | Categórica nominal binaria | No aplica | Male; Female | No |
@@ -229,7 +229,7 @@ El diccionario completo se genera mediante el script [`04_generar_diccionario.R`
 
 [Volver al índice](#índice)
 
-## Patrones incorporados en la simulación {#patrones-incorporados-en-la-simulación}
+## Patrones incorporados en la simulación
 
 La generación de los datos no supone independencia absoluta entre las variables.
 
@@ -251,7 +251,7 @@ Estas relaciones son **parámetros de simulación** y no deben interpretarse com
 
 [Volver al índice](#índice)
 
-## Organización del proyecto {#organización-del-proyecto}
+## Organización del proyecto
 
 ``` text
 bajo-peso-nacer-guatemala/
@@ -305,12 +305,12 @@ bajo-peso-nacer-guatemala/
 
 [Volver al índice](#índice)
 
-## Validaciones automáticas {#validaciones-automáticas}
+## Validaciones automáticas
 
 La generación de la base simulada y la preparación de la muestra analítica incluyen controles automáticos de integridad, consistencia y calidad de los datos.
 
 | Etapa | Validación | Criterio de aceptación |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | Catálogo territorial | Cobertura territorial | 340 municipios únicos y 22 departamentos. |
 | Catálogo territorial | Códigos departamentales | Todos los códigos pertenecen al catálogo de departamentos. |
 | Catálogo territorial | Población municipal | Todos los valores poblacionales son mayores que cero. |
@@ -345,7 +345,7 @@ Los controles se implementan mediante `stopifnot()` en los scripts de generació
 
 [Volver al índice](#índice)
 
-## Reproducción del análisis {#reproducción-del-análisis}
+## Reproducción del análisis
 
 Las dependencias y sus versiones se gestionan mediante `renv` y se encuentran registradas en el archivo `renv.lock`.
 
@@ -363,7 +363,7 @@ Los datos simulados, la muestra analítica, las visualizaciones y el diccionario
 
 [Volver al índice](#índice)
 
-## Estado actual {#estado-actual}
+## Estado actual
 
 Actualmente se encuentran implementados:
 
@@ -393,7 +393,7 @@ Actualmente se encuentran implementados:
 
 [Volver al índice](#índice)
 
-## Uso de inteligencia artificial {#uso-de-inteligencia-artificial}
+## Uso de inteligencia artificial
 
 Se utilizó **ChatGPT (OpenAI)** como herramienta de apoyo para revisar la estructura del proyecto, apoyar la redacción de documentación y desarrollar y depurar código en R
 
