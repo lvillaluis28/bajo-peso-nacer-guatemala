@@ -45,11 +45,11 @@ El objetivo es disponer de una base suficientemente realista para desarrollar un
 
 ## Preguntas exploratorias
 
-1.  ¿Cómo se distribuye el peso al nacer en la población simulada?
-2.  ¿Cómo ha evolucionado la prevalencia de bajo peso al nacer entre 2009 y 2024?
-3.  ¿Existe un patrón estacional del bajo peso al nacer según el mes de nacimiento?
-4.  ¿Cómo varía la prevalencia de bajo peso al nacer entre departamentos y municipios de residencia materna?
-5.  ¿Cómo varía la prevalencia de bajo peso al nacer según la edad materna?
+1. ¿Cómo se distribuye el peso al nacer en la muestra analítica?
+2. ¿Cómo cambia la prevalencia de bajo peso al nacer entre 2009 y 2024?
+3. ¿Existe un patrón estacional según el mes de nacimiento?
+4. ¿Cómo varía la prevalencia de bajo peso al nacer según la edad materna?
+5. ¿Cómo varía la prevalencia de bajo peso al nacer entre departamentos y municipios de residencia materna?
 
 [Volver al índice](#índice)
 
